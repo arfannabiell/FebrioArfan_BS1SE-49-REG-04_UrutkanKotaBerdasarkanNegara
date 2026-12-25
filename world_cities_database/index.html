@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urutkan Kota berdasarkan Negara</title>
+<style>
+  :root {
+    --kertas: #F2F5F6;
+    --panel: #FFFFFF;
+    --tinta: #16262B;
+    --redup: #5B6B70;
+    --garis: #D3DBDE;
+    --teal: #0F4C5C;
+    --bata: #B4442F;
+    --zaitun: #6B8F3A;
+    --sorot: #FFF3C4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--kertas);
+    color: var(--tinta);
+    font-family: "Aptos", "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+  }
+  .num, td.num, th.num { font-variant-numeric: tabular-nums; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  .sub { color: var(--redup); margin: 0 0 28px; max-width: 62ch; }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--garis);
+    border-radius: 6px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+  label { display: block; font-size: 0.9rem; color: var(--redup); margin-bottom: 4px; }
+  input[type=number], select {
+    font: inherit; color: inherit; width: 100%;
+    padding: 8px 10px; border: 1px solid var(--garis); border-radius: 4px; background: #fff;
+  }
+  input[type=file] { font: inherit; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer;
+    padding: 9px 18px; border-radius: 4px; border: 1px solid var(--teal);
+    background: var(--teal); color: #fff;
+  }
+  button.sekunder { background: #fff; color: var(--teal); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #E0A100; outline-offset: 2px; }
+  .status { color: var(--redup); font-size: 0.95rem; margin: 10px 0 0; }
+  .status.ok { color: var(--teal); }
+  .status.galat { color: var(--bata); }
+  .kontrol { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; align-items: end; }
+  .ukuran { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+  .ukuran div { border-left: 4px solid var(--teal); padding: 2px 0 2px 12px; }
+  .ukuran .nilai { font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
+  .ukuran .ket { color: var(--redup); font-size: 0.88rem; }
+  .ukuran div.bad { border-left-color: var(--bata); }
+  .berdampingan { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .berdampingan h3 { font-size: 1rem; margin: 0 0 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--garis); }
+  th { color: var(--redup); font-weight: 600; background: #F8FAFA; }
+  .gulir th { position: sticky; top: 0; }
+  td.num, th.num { text-align: right; }
+  tr.awal td { background: var(--sorot); }
+  .catatan { color: var(--redup); font-size: 0.88rem; margin: 8px 0 0; }
+  .gulir { max-height: 340px; overflow: auto; border: 1px solid var(--garis); border-radius: 4px; }
+  .grafik { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 16px 0; }
+  canvas { width: 100%; height: 280px; display: block; border: 1px solid var(--garis); border-radius: 4px; background: #fff; }
+  .legenda { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; font-size: 0.92rem; }
+  .legenda i { display: inline-block; width: 14px; height: 4px; margin-right: 6px; vertical-align: middle; }
+  .teori td:first-child { font-weight: 600; }
+  .barisbtn { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  @media (max-width: 720px) {
+    .berdampingan { grid-template-columns: 1fr; }
+    .ukuran { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Urutkan Kota berdasarkan Negara</h1>
+  <p class="sub">Selection Sort (iteratif) dan Quick Sort (rekursif) mengelompokkan kota per negara dari dataset World Cities. Semua berjalan di browser Anda.</p>
+
+  <section>
+    <h2>Dataset</h2>
+    <input type="file" id="berkas" accept=".csv,text/csv" aria-label="Pilih file worldcities.csv">
+    <p class="status" id="statusData">Belum ada dataset. Pilih file worldcities.csv dari Kaggle.</p>
+  </section>
+
+  <section>
+    <h2>Urutkan data</h2>
+    <div class="kontrol">
+      <div>
+        <label for="ukuranN">Jumlah data (n)</label>
+        <input type="number" id="ukuranN" value="1000" min="2" max="5000">
+      </div>
+      <div>
+        <label for="algoritma">Algoritma</label>
+        <select id="algoritma">
+          <option value="selection">Selection Sort (iteratif)</option>
+          <option value="quick">Quick Sort (rekursif)</option>
+          <option value="quick3">Quick Sort 3-Way (perbaikan)</option>
+        </select>
+      </div>
+      <div>
+        <label for="skenario">Susunan data awal</label>
+        <select id="skenario">
+          <option value="average">Acak (average)</option>
+          <option value="best">Best case</option>
+          <option value="worst">Terurut (worst case)</option>
+        </select>
+      </div>
+      <div><button id="tombolUrut" disabled>Urutkan</button></div>
+    </div>
+    <p class="status" id="statusUrut"></p>
+
+    <div class="ukuran" id="ringkasan" hidden>
+      <div><span class="nilai num" id="outWaktu">-</span><br><span class="ket">waktu satu kali pengurutan (ms)</span></div>
+      <div><span class="nilai num" id="outBanding">-</span><br><span class="ket">jumlah perbandingan</span></div>
+      <div><span class="nilai" id="outValid">-</span><br><span class="ket">pemeriksaan hasil</span></div>
+    </div>
+
+    <div class="berdampingan" id="hasilTabel" hidden>
+      <div>
+        <h3>Data masuk</h3>
+        <table><thead><tr><th>Kota</th><th>Negara</th></tr></thead><tbody id="tabelSebelum"></tbody></table>
+      </div>
+      <div>
+        <h3>Hasil urut</h3>
+        <table><thead><tr><th>Kota</th><th>Negara</th></tr></thead><tbody id="tabelSesudah"></tbody></table>
+      </div>
+    </div>
+    <p class="catatan" id="catatanTabel" hidden></p>
+  </section>
+
+  <section>
+    <h2>Uji running time</h2>
+    <p class="catatan" style="margin-top:0">Menguji n = 100, 200, 400, 600, 800, dan 1000 pada tiga susunan data. Tiap titik adalah median dari 15 kali ukur. Karena timer browser kasar, setiap kali ukur merata-ratakan beberapa pengurutan berturut-turut. Waktu hanya mengukur proses pengurutan, bukan penyalinan data atau tampilan.</p>
+    <div class="barisbtn">
+      <button id="tombolUji" disabled>Jalankan pengujian</button>
+      <button id="tombolUnduh" class="sekunder" disabled>Unduh hasil (CSV)</button>
+    </div>
+    <p class="status" id="statusUji"></p>
+
+    <div class="legenda" id="legenda"></div>
+    <div class="grafik" id="areaGrafik" hidden>
+      <canvas id="gBest" aria-label="Grafik waktu best case"></canvas>
+      <canvas id="gAverage" aria-label="Grafik waktu average case"></canvas>
+      <canvas id="gWorst" aria-label="Grafik waktu worst case"></canvas>
+    </div>
+
+    <div class="gulir" id="areaTabelUji" hidden>
+      <table>
+        <thead><tr><th>Algoritma</th><th>Susunan</th><th class="num">n</th><th class="num">Waktu median (ms)</th><th class="num">Perbandingan</th></tr></thead>
+        <tbody id="tabelUji"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Kompleksitas waktu (teori)</h2>
+    <table class="teori">
+      <thead><tr><th>Algoritma</th><th>Best</th><th>Average</th><th>Worst</th></tr></thead>
+      <tbody>
+        <tr><td>Selection Sort</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td></tr>
+        <tr><td>Quick Sort (pivot terakhir)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n²)</td></tr>
+        <tr><td>Quick Sort 3-Way (pivot acak)</td><td>O(n)</td><td>O(n log n)</td><td>O(n²), sangat jarang</td></tr>
+      </tbody>
+    </table>
+    <p class="catatan">Pada Quick Sort 3-Way, best case O(n) terjadi bila seluruh data berasal dari satu negara.</p>
+  </section>
+</main>
+
+<script src="sorting.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
