@@ -24,7 +24,6 @@ Opsi A — Langsung buka file (tanpa server):
 Opsi B — Menggunakan server lokal (agar CSV dimuat otomatis):
  - Buka terminal di dalam folder proyek.
  - Jalankan salah satu perintah berikut:
-     # Menggunakan Python 3
      python -m http.server 8000
    atau gunakan ekstensi Live Server di VS Code.
  - Buka browser dan akses http://localhost:8000. File worldcities.csv akan dimuat otomatis.
